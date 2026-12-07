@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Check shell script syntax
+        run: |
+          for f in *.sh; do
+            bash -n "$f"
+          done
+
+      - name: Validate docker-compose.herdr.yml
+        run: docker compose -f docker-compose.herdr.yml config -q
+
+      - name: Validate docker-compose.herdr-web.yml
+        run: docker compose -f docker-compose.herdr-web.yml config -q
